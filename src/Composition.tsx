@@ -1,25 +1,46 @@
-import { CalculateMetadataFunction, Composition } from "remotion";
+import { Audio } from "@remotion/media";
+import { linearTiming, TransitionSeries } from "@remotion/transitions";
+import { slide } from "@remotion/transitions/slide";
+import { Easing, staticFile } from "remotion";
+import { Code } from "./Code";
+import { Frames } from "./Frames";
+import { Hook } from "./Hook";
+import { Outro } from "./Outro";
 
-type Props = {};
+const timing = linearTiming({
+  durationInFrames: 12,
+  easing: Easing.inOut(Easing.cubic),
+});
 
-const calculateMetadata: CalculateMetadataFunction<Props> = () => {
-  return {};
-};
-
-export const MyComposition = () => {
-  return (
-    <Composition
-      id="MyComp"
-      component={MyComponent}
-      durationInFrames={60}
-      fps={30}
-      width={1280}
-      height={720}
-      calculateMetadata={calculateMetadata}
-    />
-  );
-};
-
-export const MyComponent: React.FC<Props> = () => {
-  return null;
-};
+// 90 + 165 + 120 + 105 - 3 * 12 = 444 frames
+export const SampleVideo: React.FC = () => (
+  <>
+    <TransitionSeries>
+      <TransitionSeries.Sequence name="Hook" durationInFrames={90}>
+        <Hook />
+      </TransitionSeries.Sequence>
+      <TransitionSeries.Transition
+        presentation={slide({ direction: "from-bottom" })}
+        timing={timing}
+      />
+      <TransitionSeries.Sequence name="Code" durationInFrames={165}>
+        <Code />
+      </TransitionSeries.Sequence>
+      <TransitionSeries.Transition
+        presentation={slide({ direction: "from-right" })}
+        timing={timing}
+      />
+      <TransitionSeries.Sequence name="Frames" durationInFrames={120}>
+        <Frames startsAt={231} />
+      </TransitionSeries.Sequence>
+      <TransitionSeries.Transition
+        presentation={slide({ direction: "from-bottom" })}
+        timing={timing}
+      />
+      <TransitionSeries.Sequence name="Outro" durationInFrames={105}>
+        <Outro />
+      </TransitionSeries.Sequence>
+    </TransitionSeries>
+    <Audio name="Soundtrack" src={staticFile("soundtrack.wav")} />
+  </>
+);
